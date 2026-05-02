@@ -1,0 +1,92 @@
+[
+  {
+    "name": "MLAgent",
+    "points": 831.0,
+    "wins": 661,
+    "draws": 19,
+    "losses": 120,
+    "total_apples": 38225,
+    "games_played": 800,
+    "rank": 1
+  },
+  {
+    "name": "pierdoon",
+    "points": 753.5,
+    "wins": 604,
+    "draws": 33,
+    "losses": 163,
+    "total_apples": 35020,
+    "games_played": 800,
+    "rank": 2
+  },
+  {
+    "name": "tsuchinoko",
+    "points": 672.5,
+    "wins": 546,
+    "draws": 19,
+    "losses": 235,
+    "total_apples": 29860,
+    "games_played": 800,
+    "rank": 3
+  },
+  {
+    "name": "void",
+    "points": 551.25,
+    "wins": 447,
+    "draws": 23,
+    "losses": 330,
+    "total_apples": 30448,
+    "games_played": 800,
+    "rank": 4
+  },
+  {
+    "name": "terminator_agent",
+    "points": 534.5,
+    "wins": 448,
+    "draws": 13,
+    "losses": 339,
+    "total_apples": 30313,
+    "games_played": 800,
+    "rank": 5
+  },
+  {
+    "name": "edi_agent",
+    "points": 487.5,
+    "wins": 412,
+    "draws": 24,
+    "losses": 364,
+    "total_apples": 30167,
+    "games_played": 800,
+    "rank": 6
+  },
+  {
+    "name": "makineciler",
+    "points": 283.0,
+    "wins": 239,
+    "draws": 8,
+    "losses": 553,
+    "total_apples": 16348,
+    "games_played": 800,
+    "rank": 7
+  },
+  {
+    "name": "kurtlarvadisifirat ",
+    "points": 133.75,
+    "wins": 112,
+    "draws": 10,
+    "losses": 678,
+    "total_apples": 22501,
+    "games_played": 800,
+    "rank": 8
+  },
+  {
+    "name": "cansnakesibelcan",
+    "points": 56.25,
+    "wins": 56,
+    "draws": 1,
+    "losses": 743,
+    "total_apples": 13746,
+    "games_played": 800,
+    "rank": 9
+  }
+]
