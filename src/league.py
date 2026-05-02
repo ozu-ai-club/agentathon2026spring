@@ -10,7 +10,7 @@ from src.runner import load_agent, run_match, agent_name_from_path
 
 
 def discover_agents(teams_dir: str) -> list[str]:
-    """Find all agent .py files in the teams directory.
+    """Find all agent .py files in the teams directory (recursively).
 
     Args:
         teams_dir: Path to teams directory.
@@ -19,10 +19,11 @@ def discover_agents(teams_dir: str) -> list[str]:
         Sorted list of agent file paths.
     """
     agents = []
-    for filename in sorted(os.listdir(teams_dir)):
-        if filename.endswith(".py") and not filename.startswith("_"):
-            agents.append(os.path.join(teams_dir, filename))
-    return agents
+    for root, _, files in os.walk(teams_dir):
+        for filename in files:
+            if filename.endswith(".py") and not filename.startswith("_"):
+                agents.append(os.path.join(root, filename))
+    return sorted(agents)
 
 
 def run_league(teams_dir: str, games_per_match: int, output_dir: str,

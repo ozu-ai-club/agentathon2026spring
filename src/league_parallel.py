@@ -138,10 +138,11 @@ def _run_matchup(args: tuple) -> dict:
 
 def discover_agents(teams_dir: str) -> list[str]:
     agents = []
-    for filename in sorted(os.listdir(teams_dir)):
-        if filename.endswith(".py") and not filename.startswith("_"):
-            agents.append(os.path.join(teams_dir, filename))
-    return agents
+    for root, _, files in os.walk(teams_dir):
+        for filename in files:
+            if filename.endswith(".py") and not filename.startswith("_"):
+                agents.append(os.path.join(root, filename))
+    return sorted(agents)
 
 
 def _is_tty():

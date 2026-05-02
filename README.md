@@ -1,202 +1,125 @@
-# Snake Arena — 1v1 Yapay Zeka Yılan Yarışması / 1v1 AI Snake Competition
+# Snake Arena — ÖZÜ AI Agentathon
 
-Hackathon'lar için geliştirilmiş rekabetçi 1v1 yılan oyunu ortamı. Takımlar, toroidal bir ızgara üzerinde kafa kafaya yarışan yapay zeka ajanları geliştirir. Gerçek zamanlı GUI ile izleme ve lig sistemi ile round-robin turnuvalar düzenlenebilir.
+50x50 toroidal bir ızgara üzerinde 1v1 yarışan yapay zeka yılan ajanları. Bu repo hem yarışmanın oyun motorunu/turnuva altyapısını hem de gerçekleştirilen turnuvanın final sonuçlarını içerir.
 
-A competitive 1v1 snake game environment built for hackathons. Teams build AI agents that compete head-to-head on a toroidal grid, with a real-time GUI for spectating and a league runner for round-robin tournaments.
+1v1 AI snake agents competing on a 50×50 toroidal grid. This repository contains both the game engine / tournament framework used for the competition and the final results of the tournament that was held.
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
 ![Pygame](https://img.shields.io/badge/pygame-2.5+-green)
 ![NumPy](https://img.shields.io/badge/numpy-1.24+-orange)
 
-## Hızlı Başlangıç / Quick Start
+---
 
-```bash
-# 1. Ortamı oluştur ve aktif et / Create and activate the environment
-conda env create -f environment.yml
-conda activate snake-arena
+## Yarışma / The Competition
 
-# 2. Bir maç izle / Watch a match
-python -m src.runner --p1 agents/random_agent.py --p2 agents/greedy_agent.py --gui
+**ÖZÜ AI Agentathon** — 9 takım, her biri kendi `SnakeAgent` uygulamasını gönderdi. Her takım çifti round-robin formatında **eşleşme başına 100 oyun** oynadı (toplam 36 eşleşme, 3,600 oyun). Tüm maçlar `src/league_parallel.py` ile koşuldu.
 
-# 3. Arayüzsüz çalıştır / Run headless
-python -m src.runner --p1 agents/random_agent.py --p2 agents/greedy_agent.py
-```
+**ÖZÜ AI Agentathon** — 9 teams each submitted their own `SnakeAgent` implementation. Every pair played **100 games per matchup** in a round-robin format (36 matchups, 3,600 games total). All matches were run with `src/league_parallel.py`.
+
+Görsel sonuç tablosu / Visual leaderboard: [`results/index.html`](results/index.html)
+Ham veri / Raw data: [`results/leaderboard.json`](results/leaderboard.json)
+
+---
+
+## Sonuçlar / Final Standings
+
+| Rank | Agent | Points | W | D | L | 🍎 Apples |
+|:---:|---|---:|---:|---:|---:|---:|
+| 🥇 1 | **MLAgent** | **831.00** | 661 | 19 | 120 | 38,225 |
+| 🥈 2 | **pierdoon** | **753.50** | 604 | 33 | 163 | 35,020 |
+| 🥉 3 | **tsuchinoko** | **672.50** | 546 | 19 | 235 | 29,860 |
+| 4 | void | 551.25 | 447 | 23 | 330 | 30,448 |
+| 5 | terminator_agent | 534.50 | 448 | 13 | 339 | 30,313 |
+| 6 | edi_agent | 487.50 | 412 | 24 | 364 | 30,167 |
+| 7 | makineciler | 283.00 | 239 | 8 | 553 | 16,348 |
+| 8 | kurtlarvadisifirat | 133.75 | 112 | 10 | 678 | 22,501 |
+| 9 | cansnakesibelcan | 56.25 | 56 | 1 | 743 | 13,746 |
+
+Her ajan 800 oyun oynadı (8 rakip × 100 oyun). Ajan açıklamaları için bkz. [`AGENTS.md`](AGENTS.md).
+
+Each agent played 800 games (8 opponents × 100 games). For per-agent descriptions, see [`AGENTS.md`](AGENTS.md).
+
+---
 
 ## Oyun Kuralları / Game Rules
 
-- **Izgara / Grid:** 50x50 toroidal (kenarlar birbirine bağlı / edges wrap around)
+- **Izgara / Grid:** 50×50 toroidal — kenarlar birbirine bağlı / edges wrap around
 - **Yılanlar / Snakes:** 2 oyuncu, her biri 3 uzunlukla başlar / 2 players, each starting at length 3
-- **Elmalar / Apples:** Izgarada her zaman tam 3 elma bulunur — birini yemek yılanı 1 büyütür / Always exactly 3 on the grid — eating one grows the snake by 1
+- **Elmalar / Apples:** Izgarada her zaman tam 3 elma; biri yenince yılan 1 büyür / Always exactly 3 on the grid; eating one grows the snake by 1
 - **Aksiyonlar / Actions:** `0=UP`, `1=RIGHT`, `2=DOWN`, `3=LEFT`
-- **Eşzamanlı hareket / Simultaneous movement:** Her iki yılan her adımda aynı anda hareket eder / Both snakes move at the same time each tick
-- **Geri dönüş yok / No reversals:** Yılan 180 derece kendine dönemez / A snake cannot turn 180 degrees into itself
+- **Eşzamanlı hareket / Simultaneous movement:** Her tikte iki yılan aynı anda hareket eder / Both snakes move at the same tick
+- **Geri dönüş yok / No reversals:** Yılan 180° kendine dönemez / A snake cannot turn 180° into itself
+- **Süre limiti / Time budget:** `get_action` çağrısı **200 ms içinde** dönmelidir; aşılırsa yılan mevcut yönünde devam eder / `get_action` must return within **200 ms**; on timeout the snake continues in its current direction
 
-### Ölüm Koşulları / Death Conditions
+### Ölüm ve Maç Sonu / Death & Match End
 
 | Koşul / Condition | Sonuç / Result |
-|-----------|--------|
-| Kafa kendi gövdesine girer / Head enters own body | O yılan ölür / That snake dies |
-| Kafa rakibin gövdesine girer / Head enters opponent's body | O yılan ölür / That snake dies |
-| İki kafa aynı hücreye girer / Both heads enter the same cell | İkisi de ölür (berabere), uzunluktan bağımsız / Both die (draw), regardless of length |
+|---|---|
+| Kafa kendi gövdesine girer / Head into own body | O yılan ölür / That snake dies |
+| Kafa rakibin gövdesine girer / Head into opponent's body | O yılan ölür / That snake dies |
+| İki kafa aynı hücreye girer / Both heads into the same cell | İkisi de ölür — uzunluktan bağımsız berabere / Both die — draw, regardless of length |
+| Bir yılan ölür / One snake dies | Rakip kazanır / Opponent wins |
+| 1000 adıma ulaşılır / 1000 steps reached | Daha uzun yılan kazanır; eşitse berabere / Longer snake wins; equal = draw |
 
-### Oyun Sonu / Game End
+### Puanlama / Scoring
 
-- Bir yılan ölür → rakip hemen kazanır / A snake dies → opponent wins immediately
-- İkisi de ölür → berabere / Both die → draw
-- 1000 adıma ulaşılır → uzun yılan kazanır; eşitse berabere / 1000 steps reached → longer snake wins; equal = draw
+Eşleşme başına / Per matchup:
+- Galibiyet / Win = **1.00** puan
+- Beraberlik / Draw = **0.25** puan
+- **Baskınlık bonusu / Dominance bonus:** bir ajan eşleşmedeki oyunların yarısından fazlasını kazanırsa, o eşleşmedeki **her galibiyet 1.25** puan / if an agent wins more than half the games in a matchup, **each win in that matchup counts 1.25**
+- Eşitlik bozucu / Tiebreaker: toplam yenen elma / total apples eaten
 
-## Proje Yapısı / Project Structure
+---
+
+## Kod Tabanı / The Codebase
 
 ```
 snake-arena/
-├── environment.yml          # Conda ortam tanımı / Conda environment definition
-├── benchmark.py             # Makine hızı benchmarkı / Machine speed benchmark
-├── benchmark_agents.py      # Ajan bazlı hız benchmarkı / Per-agent speed benchmark
+├── README.md                 # Bu dosya / This file
+├── COMPETITION_GUIDE.md      # Tam kullanım rehberi / Full usage guide
+├── AGENTS.md                 # Ajan açıklamaları / Per-agent descriptions
+├── environment.yml           # Conda ortamı / Conda environment
+├── benchmarks/
+│   ├── benchmark.py          # Makine hızı / Machine speed benchmark
+│   └── benchmark_agents.py   # Ajan başı ms/adım / Per-agent ms/step
 ├── src/
-│   ├── game.py              # Temel oyun mantığı / Core game logic (no rendering)
-│   ├── renderer.py          # Pygame arayüz / Pygame GUI renderer
-│   ├── agent.py             # Temel SnakeAgent sınıfı / Base SnakeAgent class
-│   ├── runner.py            # Tekli maç çalıştırıcı / Single match runner
-│   ├── league.py            # Sıralı round-robin turnuva / Sequential round-robin tournament
-│   └── league_parallel.py   # Paralel round-robin turnuva / Parallel round-robin tournament
-├── agents/                  # Ajan uygulamaları / Agent implementations
-│   ├── random_agent.py      # Örnek: rastgele geçerli hamleler / Example: random valid moves
-│   ├── greedy_agent.py      # Örnek: en yakın elmayı kovalayan / Example: nearest apple chaser
-│   └── ...                  # Tam liste için AGENTS.md'ye bakın / See AGENTS.md for full list
-└── results/                 # Lig çıktıları / League output (leaderboard, match logs)
+│   ├── game.py               # Oyun mantığı (render bağımsız) / Pure game logic
+│   ├── agent.py              # SnakeAgent temel sınıfı / SnakeAgent base class
+│   ├── renderer.py           # Pygame görselleştirici / Pygame visualizer
+│   ├── runner.py             # Tek maç CLI'ı / Single-match CLI
+│   ├── league.py             # Sıralı turnuva / Sequential round-robin
+│   └── league_parallel.py    # Paralel turnuva / Parallel round-robin
+├── agents/
+│   ├── examples/             # Referans ajanlar / Reference agents (random, greedy)
+│   └── submissions/          # 9 takım gönderisi / 9 team submissions
+└── results/                  # Final lig çıktıları / Final league outputs
+    ├── leaderboard.json      # Ranked sonuçlar / Ranked results
+    └── index.html            # Görsel tablo / Visual leaderboard
 ```
 
-## Kullanım / Usage
+`game.py` motor; `agent.py` takımların uyguladığı sözleşme; `runner.py` / `league.py` / `league_parallel.py` üç giriş noktasıdır.
 
-### Tekli Maç / Single Match
+`game.py` is the engine; `agent.py` is the contract teams implement; `runner.py` / `league.py` / `league_parallel.py` are three entry points (single match, sequential league, parallel league) — all built on the same engine.
+
+---
+
+## Hızlı Başlangıç / Quick Start
 
 ```bash
-# Arayüzlü / With GUI
-python -m src.runner --p1 agents/random_agent.py --p2 agents/greedy_agent.py --gui
+conda env create -f environment.yml
+conda activate snake-arena
 
-# Seçeneklerle / With options
-python -m src.runner --p1 agents/random_agent.py --p2 agents/greedy_agent.py --gui --speed 7 --seed 42
-
-# Arayüzsüz (sadece sonuç yazdırır) / Headless (prints result only)
-python -m src.runner --p1 agents/random_agent.py --p2 agents/greedy_agent.py --seed 42
+# Bir maç izle / Watch a match
+python -m src.runner --p1 agents/examples/random_agent.py \
+                     --p2 agents/examples/greedy_agent.py --gui
 ```
 
-| Bayrak / Flag | Açıklama / Description |
-|------|-------------|
-| `--p1` | Oyuncu 1 ajan dosya yolu / Path to player 1 agent file |
-| `--p2` | Oyuncu 2 ajan dosya yolu / Path to player 2 agent file |
-| `--gui` | Pygame penceresini aç / Enable pygame window |
-| `--speed 1-9` | Oyun hızı (sadece GUI, varsayılan: 5) / Game speed (GUI only, default: 5) |
-| `--seed N` | Tekrarlanabilirlik için rastgele tohum / Random seed for reproducibility |
+Tek maç çalıştırma, lig kurma, kıyaslama yapma, ve kendi ajanınızı yazma hakkında ayrıntılar için bkz. [`COMPETITION_GUIDE.md`](COMPETITION_GUIDE.md).
 
-### Lig (Round-Robin Turnuva) / League (Round-Robin Tournament)
+For details on running matches, leagues, benchmarks, and writing your own agent, see [`COMPETITION_GUIDE.md`](COMPETITION_GUIDE.md).
 
-#### Sıralı / Sequential
-
-```bash
-# Tüm ajanları birbirine karşı çalıştır (varsayılan: eşleşme başına 1000 oyun)
-# Run all agents against each other (default: 1000 games per matchup)
-python -m src.league --teams-dir agents/ --output results/
-
-# Oyunları canlı izle / Watch games live
-python -m src.league --teams-dir agents/ --output results/ --gui
-```
-
-#### Paralel / Parallel
-
-```bash
-# Daha hızlı turnuvalar için birden fazla worker ile çalıştır
-# Run with multiple workers for faster tournaments
-python -m src.league_parallel --teams-dir agents/ --output results/ --workers 4
-```
-
-Çıktılar: `results/leaderboard.json` ve `results/match_log.json`.
-Outputs: `results/leaderboard.json` and `results/match_log.json`.
-
-**Puanlama (eşleşme başına) / Scoring (per matchup):** Her galibiyet = 1.0 puan, her berabere = 0.25 puan. Baskınlık bonusu: bir ajan eşleşmede >500 oyun kazanırsa, her galibiyet = 1.25 puan. Eşitlik bozucu: toplam yenen elma.
-
-Each win = 1.0 pts, each draw = 0.25 pts. Dominance bonus: if an agent wins >500 games in a matchup, each win = 1.25 pts. Tiebreaker: total apples eaten.
-
-### Benchmark
-
-```bash
-# Makine hızı benchmarkı — 200ms bütçe payını tahmin eder
-# Machine speed benchmark — estimates 200ms budget headroom
-python benchmark.py
-
-# Ajan bazlı hız benchmarkı — her ajanın ms/adım değerini ölçer
-# Per-agent speed benchmark — measures each agent's ms/step
-python benchmark_agents.py
-```
-
-## Arayüz Kontrolleri / GUI Controls
-
-| Tuş / Key | Aksiyon / Action |
-|-----|--------|
-| Space | Duraklat / Devam et — Pause / Resume |
-| R | Mevcut maçı yeniden başlat — Restart current match |
-| F | Hızlı ileri sar (render atla) — Fast-forward (skip rendering) |
-| 1-9 | Hız ayarla / Set speed (1 = 5fps, 5 = 15fps, 9 = 60fps) |
-| ESC / Q | Çıkış / Quit |
-
-## Ajan Yazma / Writing an Agent
-
-### 1. `SnakeAgent` Sınıfını Miras Al / Subclass `SnakeAgent`
-
-```python
-from src.agent import SnakeAgent
-
-class MyAgent(SnakeAgent):
-    def __init__(self, player_id: int) -> None:
-        super().__init__(player_id)
-        # Model yükle, tablo ön hesapla vb. (süre sınırı yok)
-        # Load models, precompute tables, etc. (no time limit)
-
-    def get_action(self, observation: dict) -> int:
-        # 200ms içinde dönmeli / Must return within 200ms
-        # 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
-        return 1
-```
-
-### 2. Gözlem Formatı / Observation Format
-
-```python
-{
-    "grid": np.ndarray(50, 50),   # 0=boş/empty, 1=benim_kafam/my_head, 2=benim_gövdem/my_body,
-                                   # 3=düşman_kafası/enemy_head, 4=düşman_gövdesi/enemy_body, 5=elma/apple
-    "step": int,
-    "my_head": (x, y),
-    "my_length": int,
-    "enemy_head": (x, y),
-    "enemy_length": int,
-    "apples": [(x, y), ...],
-}
-```
-
-Izgara her zaman **sizin bakış açınızdan** verilir — siz her zaman `1`/`2`, rakip her zaman `3`/`4`'tür.
-
-The grid is always from **your perspective** — you are always `1`/`2`, opponent is always `3`/`4`.
-
-### 3. Ajanınızı Test Edin / Test Your Agent
-
-```bash
-python -m src.runner --p1 my_agent.py --p2 agents/greedy_agent.py --gui
-```
-
-### 4. Gönder / Submit
-
-`.py` dosyanızı turnuva makinesindeki `agents/` klasörüne bırakın.
-
-Drop your `.py` file into `agents/` on the tournament machine.
-
-**Gereksinimler / Requirements:**
-- Tek dosya, `SnakeAgent`'ı miras alan tek sınıf / Single file, one class inheriting `SnakeAgent`
-- Sadece Python stdlib + numpy (aksi belirtilmedikçe turnuva makinesinde torch/tensorflow yok) / Only Python stdlib + numpy (no torch/tensorflow on tournament machine unless announced)
-- `get_action` **200ms** içinde dönmeli (zaman aşımı = düz devam) / `get_action` must return within **200ms** (timeout = continue straight)
-- İstisnalar yakalanır ve loglanır (aksiyon mevcut yöne varsayılan olur) / Exceptions are caught and logged (action defaults to current direction)
+---
 
 ## Lisans / License
 
-Hackathon kullanımı için geliştirilmiştir. MIT Lisansı.
-
-Built for hackathon use. MIT License.
+MIT.
